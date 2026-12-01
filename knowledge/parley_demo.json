@@ -1,0 +1,112 @@
+{
+  "plataforma": "Parley.la",
+  "version_kb": "parley-produccion-2026",
+  "monedas_soportadas": ["VES (Bolívares)", "USDT"],
+  "pagos": {
+    "abonos": {
+      "monto_minimo": "1,00 Bs",
+      "automatizacion": {
+        "automatico_parley": "Hasta 100.000,00 Bs (con datos validados en Banco de Venezuela, Plaza y R4)",
+        "api_parley": "Hasta 200.000,00 Bs"
+      },
+      "horario_procesamiento": "Lunes a domingo de 7:00 am a 10:00 pm (mismo banco a mismo banco o Pago Móvil en un lapso no mayor a 15 minutos)",
+      "datos_empresa": "PCV SIN LIMITES, C.A. (RIF: J-31741870-0)",
+      "bancos_permitidos": [
+        "Banco de Venezuela (0102 - Pago Móvil)",
+        "Banco Plaza (0138)",
+        "R4 / Mi Banco (0169)",
+        "Banco Digital de los Trabajadores / BDT (0175)"
+      ],
+      "donde_ver_cuentas": "En su usuario dentro de la opción DEPOSITA > PASOS PARA DEPOSITAR, y reportar en DEPOSITA > ENVIAR DEPÓSITO.",
+      "registro_manual_y_choque_referencia": "Si tras 15 minutos no se acredita, reportar con los últimos 6 dígitos (Pago Móvil) u 8 dígitos (Transferencia). Si el sistema indica choque de referencia, cambiar el último dígito a '0' (si termina del 1 al 9) o a '1' (si termina en 0).",
+      "rechazo_por_dos_intentos": "Si posee dos rechazos consecutivos, debe adjuntar el capture del abono en la opción SELECCIONAR ARCHIVO o ADJUNTAR ARCHIVO al enviar la solicitud.",
+      "abono_no_encontrado": "Si fue rechazado como 'no encontrado', debe enviar capture detallado de la transacción donde se visualice nuestra cuenta, su cuenta, nombre del titular, referencia, fecha y monto exacto."
+    },
+    "retiros": {
+      "monto_minimo": "1.000,00 Bs",
+      "maximo_pago_movil_diario": "200.000,00 Bs diarios",
+      "maximo_transferencia_diaria": "1.200.000,00 Bs diarios",
+      "desglose_topes": "Pago Móvil: máximo 200.000,00 Bs diarios. Transferencia Bancaria: máximo 1.200.000,00 Bs diarios.",
+      "cantidad_retiros_permitidos": {
+        "dias_regulares": "Hasta 3 retiros diarios por usuario dentro del horario operativo",
+        "dias_feriados_nacionales": "1 solo retiro diario dentro del horario operativo (9:00 AM a 2:00 PM)"
+      },
+      "tiempo_procesamiento": "Los retiros se procesan en orden de llegada en el transcurso del mismo día dentro del horario operativo (NO tardan días hábiles).",
+      "horario_procesamiento": {
+        "lunes_a_viernes": "8:30 AM a 6:00 PM (incluyendo feriados bancarios)",
+        "sabados_domingos_feriados": "9:00 AM a 2:00 PM"
+      },
+      "donde_solicitar": "Menú COBRA dentro de su usuario, completando el formulario con la cuenta bancaria afiliada.",
+      "reglas_estrictas": [
+        "Los retiros se procesan en orden de llegada durante el mismo día dentro del horario operativo; nunca indicar que tardan días hábiles.",
+        "Se permiten máximo 3 retiros diarios en días regulares y 1 solo retiro diario en días feriados nacionales dentro del horario establecido.",
+        "Los topes de retiro son inamovibles de Parley.la y no dependen del banco emisor.",
+        "No se realizan relaciones comerciales con terceros: el titular de la cuenta bancaria debe coincidir exactamente con el titular de la cédula registrada.",
+        "El primer retiro requiere validación única con foto/escaneo de cédula y soporte bancario (referencia bancaria, captura del inicio de sesión del banco online o libreta/chequera donde se vea nombre y número de cuenta).",
+        "Si solicita un retiro y luego apuesta ese dinero quedando con saldo insuficiente, el retiro se rechaza automáticamente y deberá solicitarlo nuevamente."
+      ]
+    }
+  },
+  "cuentas_y_seguridad": {
+    "registro_y_documentos": "Solo cédula venezolana (V/E) para mayores de 18 años. Se permite una única cuenta por persona; las multicuentas están estrictamente prohibidas.",
+    "horario_atencion_cliente": "Lunes a domingo en horario corrido de 8:00 AM a 10:00 PM.",
+    "cambio_y_reseteo_clave": "Para cambiarla manualmente: Ver Perfil > Datos Personales > Cambiar Contraseña. Si olvidó sus datos, use '¿Olvidaste tus datos?' o tras reseteo con clave provisional (12345678) cámbiela de inmediato en su Perfil.",
+    "validar_datos_automaticos": "Inicie sesión > Perfil de usuario > casilla Teléfono > Enviar código e ingrese el código recibido para habilitar abonos automáticos.",
+    "cambio_cuenta_bancaria": {
+      "recaudos": [
+        "Foto o escaneo de su cédula de identidad.",
+        "Soporte bancario de las cuentas registradas actualmente (nombre y número de cuenta visibles).",
+        "Soporte bancario de la nueva cuenta a registrar (nombre y número de cuenta visibles).",
+        "Carta explicativa indicando el motivo del cambio con sus datos y firmada de su puño y letra."
+      ],
+      "canal_y_plazo": "Enviar recaudos al correo info.parleyla@gmail.com o por el chat de soporte. Plazo máximo de procesamiento: 24 a 48 horas hábiles. Solo puede transferir desde las dos cuentas registradas."
+    },
+    "reintegros": {
+      "recaudos": [
+        "Foto o escaneo de soporte bancario de la cuenta registrada (número de cuenta completo y titular).",
+        "Foto o escaneo de la cédula del usuario registrado.",
+        "Capture de pantalla de la transferencia realizada.",
+        "Carta explicativa firmada exponiendo lo sucedido."
+      ],
+      "canal_y_plazo": "Enviar todo en un solo correo a info.parleyla@gmail.com o por el chat de soporte. Procesamiento de 48 a 72 horas hábiles tras confirmarse la recepción correcta."
+    },
+    "protocolo_eliminacion_cuenta": "Ante una solicitud de eliminar cuenta, nunca asumir: pedir el número de cédula de identidad y solicitar que aclare si desea eliminar la cuenta bancaria registrada en su perfil o cerrar definitivamente su cuenta de usuario en la plataforma."
+  },
+  "reglas_deportes_y_juegos": {
+    "apuesta_minima_parley": "50,00 Bs en apuestas deportivas (Parley).",
+    "regla_de_oro_tickets": "Todos los tickets creados exitosamente (Deportes, Loterías, Animalitos) son INMODIFICABLES. No se anulan ni modifican por equivocación del usuario en hora o selección. Solo se reembolsa en caso de suspensión o cancelación oficial del evento/sorteo.",
+    "deportes_resumen": {
+      "apuesta_minima": "50,00 Bs para apuestas deportivas (Parley).",
+      "futbol": "Válido únicamente los 90 minutos reglamentarios más tiempo de reposición. No incluye prórroga ni tanda de penales salvo que el mercado lo indique.",
+      "beisbol": "Oficial tras 5 entradas completas (4.5 si gana el local) para ganador (Moneyline). Para totales (altas/bajas) y runline se requieren 9 entradas (8.5 si gana el local).",
+      "baloncesto_y_nfl": "Los tiempos extra (prórroga) SÍ cuentan para la liquidación, salvo mercados específicos de tiempo regular.",
+      "anulaciones_parley": "Si un logro se anula por empate en línea entera o suspensión definitiva, el ticket se recalcula excluyendo ese logro.",
+      "regla_pospuestos_parley_vip": "En Parley VIP (Altenar), los eventos pospuestos o suspendidos mantienen sus apuestas válidas si inician dentro de las 48 horas posteriores a la hora oficial (con las excepciones de ligas estadounidenses detalladas en normas-altenar.pdf).",
+      "superbet_y_combinaciones": "Para combinar 'A Ganar' y 'Alta' en el mismo evento debe utilizar Parley VIP con la función 'Crear Apuesta'. Si desea apostar un monto superior al límite estándar, puede enviar solicitud de SUPERBET sujeta a aprobación del proveedor."
+    },
+    "hipismo": {
+      "valor_unidad": "Unidad Internacional = 431 Bs. Unidad Nacional = 100 Bs.",
+      "retiros_ejemplares": "En apuestas Derechas y Exóticas, los ejemplares retirados se reembolsan. En Picks (3, 4, 5, 6) NO se reembolsan, se sustituyen automáticamente por el FAVORITO de cierre."
+    },
+    "loterias_tradicionales": {
+      "impuesto": "Al monto total del ticket ganador se le deduce el 16% de impuesto. No se paga aproximación de terminales.",
+      "tabla_pagos": {
+        "triples": "Paga 600 x 1 (Apuesta mínima 30 Bs / máxima 500 Bs)",
+        "terminales": "Paga 60 x 1 (Apuesta mínima 30 Bs / máxima 500 Bs)",
+        "astrales_zodiaco": "Paga 6000 x 1 (Apuesta mínima 30 Bs / máxima 500 Bs)"
+      }
+    },
+    "casino_y_virtuales": {
+      "casino_slots": "Para revisar cualquier incidencia en Casino o Slots es obligatorio indicar número de cédula y número de ronda. El reembolso aplica únicamente si la jugada no llegó a procesarse en el servidor del proveedor.",
+      "virtuales_y_cache": "Si falla la carga del video en deportes virtuales o navegador, borrar la memoria caché del navegador o cambiar de red; la jugada continúa ejecutándose normalmente en el servidor."
+    },
+    "uso_balance_bonos": "En Parley Tradicional debe seleccionar 'Balance de Bonos' al crear el ticket. En Parley VIP (Pre-Match), Animalitos e Hipismo Internacional el sistema consume primero el saldo de bonos disponible y toma la diferencia del saldo general."
+  },
+  "plantillas_rapidas": {
+    "info_taquilla": "Estimado usuario, le informamos que por los momentos no tenemos nuestro sistema disponible para agencias o taquillas físicas. Agradecemos mucho su interés.",
+    "ronda_no_cargada": "Estimado usuario, para poder verificar su caso detalladamente en el sistema, por favor indíquenos su número de cédula de identidad y el número de ronda de la jugada afectada, el cual puede ubicar directamente en su historial de jugadas.",
+    "ticket_ganador_proveedor": "Estimado usuario, tras verificar su caso en el sistema le confirmamos que su ticket es ganador. Su caso ya ha sido reportado y escalado exitosamente al proveedor del servicio para que el saldo sea liberado y acreditado a su cuenta a la brevedad posible. Agradecemos mucho su paciencia mientras se completa este proceso interno.",
+    "mantenimiento_plataforma": "Estimado usuario, nos encontramos realizando una actualización técnica en la plataforma que aún está en curso. En cuanto finalice, el sistema volverá a operar con normalidad. Lamentamos las molestias ocasionadas y agradecemos su comprensión.",
+    "parley_tradicional_temporal": "Estimado usuario, estamos realizando trabajos técnicos en Parley Tradicional para resolver una incidencia temporal. Mientras tanto, le invitamos a realizar sus jugadas desde la sección Parley VIP (Parley en Vivo), la cual cuenta con las mismas opciones y mercados ampliados."
+  }
+}
