@@ -1,20 +1,22 @@
 # Parley.la AI Challenge
 
-Solución modular en Python con generación de piezas promocionales multi-formato (`1:1`, `16:9`, `9:16`) y asistente de soporte en Telegram conectado a un servidor **Model Context Protocol (MCP)**.
+Repositorio organizado en **dos proyectos independientes**:
 
-## Estructura
-- `core/image_generator.py`: Orquestación LLM + generación visual + composición Pillow (Safe Zones).
-- `mcp_server/server.py`: Servidor MCP (`stdio`) con consulta de reglas operativas (`knowledge/parley_demo.json`) y búsqueda indexada en `knowledge/normas-altenar.pdf`.
-- `cli_imagenes.py`: Generación de imágenes por CLI.
-- `cli_bot_imagenes.py`: Bot creativo en Telegram.
-- `cli_soporte.py`: Bot de soporte en Telegram con memoria por usuario y failover Gemini -> Cloudflare Workers AI.
+1. **[`generador_imagenes/`](./generador_imagenes/)**: Motor de generación de piezas promocionales multi-formato (`1:1`, `16:9`, `9:16`) con composición de marca Parley.la (Safe Zones UI) y bots creativos en Telegram.
+2. **[`bot_soporte_mcp/`](./bot_soporte_mcp/)**: Bot de soporte técnico y atención al cliente en Telegram con memoria por usuario, failover `Gemini -> Cloudflare Workers AI` y servidor **Model Context Protocol (MCP)**.
 
-## Ejecución rápida
+## Uso rápido
+
+Cada carpeta cuenta con su propio `README.md`, `requirements.txt`, `config/settings.py`, `.env.example` y `.gitignore`, por lo que pueden ejecutarse tanto desde este repositorio como de forma completamente separada.
+
+Si ya tienes el entorno virtual `.venv` en la raíz:
+
 ```powershell
-python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install pypdf
-copy .env.example .env
-# Completar TELEGRAM_TOKEN, GEMINI_API_KEY, CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_API_TOKEN
-python cli_soporte.py
+
+# Proyecto 1: Bot creativo interactivo de imágenes
+python generador_imagenes\cli_bot_imagenes.py
+
+# Proyecto 2: Bot de soporte con servidor MCP
+python bot_soporte_mcp\cli_soporte.py
+```

@@ -1,4 +1,5 @@
 import base64
+from datetime import datetime
 import json
 import random
 import re
@@ -15,6 +16,34 @@ from config.settings import (
     LOGO_FILE,
     OUTPUT_DIR,
 )
+
+
+def _enmascarar_pii(texto: str) -> str:
+    """Enmascara cédulas y secuencias numéricas de 7 a 9 dígitos antes de imprimir en consola."""
+    if not texto:
+        return ""
+
+    def _mask_sep(match: re.Match) -> str:
+        solo_digitos = re.sub(r"\D", "", match.group(0))
+        return "*" * (len(solo_digitos) - 4) + solo_digitos[-4:]
+
+    enmascarado = re.sub(r"(?<!\d)\d{1,3}(?:\.\d{3}){2}(?!\d|,\d|\s*Bs)", _mask_sep, str(texto))
+    enmascarado = re.sub(
+        r"(?<!\d)(\d{3,5})(\d{4})(?!\d)",
+        lambda m: "*" * len(m.group(1)) + m.group(2),
+        enmascarado,
+    )
+    return enmascarado
+
+
+def _sanitizar_error(texto: object) -> str:
+    """Elimina URLs, tokens o claves API de mensajes de error antes de registrarlos."""
+    s = str(texto)
+    s = re.sub(r"([?&](?:key|api_key|token|access_token)=)[^&\s'\"]+", r"\1[REDACTED]", s, flags=re.IGNORECASE)
+    s = re.sub(r"(Bearer\s+)[A-Za-z0-9._\-]+", r"\1[REDACTED]", s, flags=re.IGNORECASE)
+    s = re.sub(r"(AIza[0-9A-Za-z\-_]{20,})", "[REDACTED_API_KEY]", s)
+    s = re.sub(r"https?://[^\s'\"]+", "[URL_OMITIDA]", s)
+    return _enmascarar_pii(s)
 
 
 class PromoImageGenerator:
@@ -145,9 +174,12 @@ class PromoImageGenerator:
 
     def _obtener_modelos_texto_disponibles(self) -> list[str]:
         modelos = list(self.TEXT_MODELS)
+        if not self.gemini_api_key:
+            return modelos
         try:
             res = requests.get(
-                f"https://generativelanguage.googleapis.com/v1beta/models?key={self.gemini_api_key}",
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                headers={"x-goog-api-key": self.gemini_api_key},
                 timeout=10,
             )
             if res.ok:
@@ -181,13 +213,24 @@ class PromoImageGenerator:
             f"Solicitud: {solicitud}"
         )
 
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": self.gemini_api_key,
+        }
+
         for modelo in self._obtener_modelos_texto_disponibles():
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={self.gemini_api_key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
             payload = {"contents": [{"parts": [{"text": instruccion}]}]}
             try:
-                res = requests.post(url, json=payload, timeout=15)
+                res = requests.post(url, headers=headers, json=payload, timeout=15)
                 if res.ok:
-                    raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    candidates = res.json().get("candidates") or []
+                    if not candidates:
+                        continue
+                    parts = (candidates[0].get("content") or {}).get("parts") or []
+                    if not parts or "text" not in parts[0]:
+                        continue
+                    raw = str(parts[0]["text"]).strip()
                     match_json = re.search(r"\{.*\}", raw, re.DOTALL)
                     if match_json:
                         data = json.loads(match_json.group(0))
@@ -230,9 +273,9 @@ class PromoImageGenerator:
                     print(f"   [Motor Visual] Ilustración generada con Cloudflare Workers AI ({self.CF_IMAGE_MODEL})")
                     return Image.open(BytesIO(base64.b64decode(b64_img))).convert("RGB")
             else:
-                print(f"   [Motor Visual] Cloudflare Workers AI devolvió HTTP {res.status_code}: {res.text[:140]}")
+                print(f"   [Motor Visual] Cloudflare Workers AI devolvió HTTP {res.status_code}")
         except Exception as exc:
-            print(f"   [Motor Visual] Error conectando con Cloudflare Workers AI: {exc}")
+            print(f"   [Motor Visual] Error conectando con Cloudflare Workers AI: {type(exc).__name__}: {_sanitizar_error(exc)}")
 
         return None
 
@@ -265,16 +308,24 @@ class PromoImageGenerator:
         if not self.gemini_api_key:
             return None
 
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": self.gemini_api_key,
+        }
+
         for modelo in self.NANO_BANANA_MODELS:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent?key={self.gemini_api_key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {"responseModalities": ["IMAGE"]},
             }
             try:
-                res = requests.post(url, json=payload, timeout=45)
+                res = requests.post(url, headers=headers, json=payload, timeout=45)
                 if res.status_code == 200:
-                    parts = res.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                    candidates = res.json().get("candidates") or []
+                    if not candidates:
+                        continue
+                    parts = (candidates[0].get("content") or {}).get("parts") or []
                     for part in parts:
                         inline = part.get("inlineData") or part.get("inline_data")
                         if inline and "data" in inline:
@@ -544,17 +595,19 @@ class PromoImageGenerator:
         prefijo: str = "parley_promo",
         motor: str = "auto",
         campana_precalculada: dict | None = None,
+        titular_personalizado: str | None = None,
     ) -> list[dict]:
         formatos_activos = formatos or list(ASPECT_RATIOS.keys())
-        campana = campana_precalculada or self._preparar_campana_gemini(concepto)
-        print(f"\n[Etiqueta]:  {campana['etiqueta']}")
-        print(f"[Titular]:   {campana['titular']}")
-        print(f"[Subtítulo]: {campana['subtitulo']}")
+        campana = dict(campana_precalculada or self._preparar_campana_gemini(concepto))
+        if titular_personalizado and titular_personalizado.strip():
+            campana["titular"] = titular_personalizado.strip().upper()
+        print(f"\n[Etiqueta]:  {_enmascarar_pii(campana['etiqueta'])}")
+        print(f"[Titular]:   {_enmascarar_pii(campana['titular'])}")
+        print(f"[Subtítulo]: {_enmascarar_pii(campana['subtitulo'])}")
         print(f"[Motor sol.]: {motor.upper()}")
-        print(f"[Prompt IA]: {campana['prompt_visual']}\n")
+        print(f"[Prompt IA]: {_enmascarar_pii(campana['prompt_visual'])}\n")
 
         arte_maestro = self._obtener_arte_base(campana["prompt_visual"], motor=motor)
-        slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", prefijo).strip("_") or "parley_promo"
         resultados = []
 
         for fmt in formatos_activos:
@@ -566,7 +619,16 @@ class PromoImageGenerator:
 
             pieza_final = self._componer_pieza_final(arte_maestro, fmt, campana)
 
-            ruta_salida = self.output_dir / f"{slug}_{fmt.replace(':', 'x')}.png"
+            formato_limpio = fmt.replace(":", "x")
+            while True:
+                ahora = datetime.now()
+                timestamp = ahora.strftime("%Y%m%d_%H%M%S")
+                ms = f"{ahora.microsecond // 1000:03d}"
+                ruta_salida = self.output_dir / f"parley_{formato_limpio}_{timestamp}_{ms}.png"
+                if not ruta_salida.exists():
+                    break
+                time.sleep(0.002)
+
             buffer = BytesIO()
             pieza_final.save(buffer, format="PNG", optimize=True)
             ruta_salida.write_bytes(buffer.getvalue())

@@ -1,5 +1,8 @@
+from contextlib import contextmanager
+import threading
 import telebot
 from telebot import types
+from telebot.apihelper import ApiTelegramException
 from config.settings import (
     CLOUDFLARE_ACCOUNT_ID,
     CLOUDFLARE_API_TOKEN,
@@ -8,7 +11,7 @@ from config.settings import (
     OPENAI_API_KEY,
     TELEGRAM_IMAGES_TOKEN,
 )
-from core.image_generator import PromoImageGenerator
+from core.image_generator import PromoImageGenerator, _sanitizar_error
 
 ETIQUETAS_MOTORES = {
     "cloudflare": "Cloudflare FLUX.1-schnell (Activo)",
@@ -16,6 +19,32 @@ ETIQUETAS_MOTORES = {
     "dalle": "OpenAI DALL-E 3",
     "auto": "Automático (Failover inteligente)",
 }
+
+
+def _es_error_reply_no_encontrado(exc: ApiTelegramException) -> bool:
+    return exc.error_code == 400 and "message to be replied not found" in str(exc).lower()
+
+
+def _responder_seguro(bot: telebot.TeleBot, message, texto: str, **kwargs):
+    try:
+        return bot.reply_to(message, texto, **kwargs)
+    except ApiTelegramException as exc:
+        if _es_error_reply_no_encontrado(exc):
+            kwargs.pop("reply_to_message_id", None)
+            return bot.send_message(message.chat.id, texto, **kwargs)
+        raise
+
+
+def _enviar_foto_segura(bot: telebot.TeleBot, chat_id: int, ruta_archivo: str, caption: str = "", **kwargs):
+    try:
+        with open(ruta_archivo, "rb") as foto:
+            return bot.send_photo(chat_id, foto, caption=caption, **kwargs)
+    except ApiTelegramException as exc:
+        if _es_error_reply_no_encontrado(exc):
+            kwargs_sin_reply = {k: v for k, v in kwargs.items() if k != "reply_to_message_id"}
+            with open(ruta_archivo, "rb") as foto:
+                return bot.send_photo(chat_id, foto, caption=caption, **kwargs_sin_reply)
+        raise
 
 
 def construir_teclado_formatos() -> types.InlineKeyboardMarkup:
@@ -66,9 +95,34 @@ def main():
 
     sesiones: dict[int, dict] = {}
 
+    @contextmanager
+    def _indicador_accion(chat_id: int, accion: str = "typing"):
+        detener = threading.Event()
+
+        def _mantener():
+            while not detener.wait(4.0):
+                try:
+                    bot.send_chat_action(chat_id, accion)
+                except Exception:
+                    pass
+
+        try:
+            bot.send_chat_action(chat_id, accion)
+        except Exception:
+            pass
+
+        hilo = threading.Thread(target=_mantener, daemon=True)
+        hilo.start()
+        try:
+            yield
+        finally:
+            detener.set()
+            hilo.join(timeout=1.0)
+
     @bot.message_handler(commands=["start", "help"])
     def enviar_bienvenida(message):
-        bot.reply_to(
+        _responder_seguro(
+            bot,
             message,
             "🎨 *Estudio Creativo Parley.la*\n\n"
             "Escríbeme la idea o el partido que quieres promocionar y te guiaré para elegir "
@@ -81,7 +135,7 @@ def main():
         chat_id = message.chat.id
         solicitud = message.text.strip()
 
-        aviso = bot.reply_to(message, "🧠 Interpretando propuesta creativa con Gemini...")
+        aviso = _responder_seguro(bot, message, "🧠 Interpretando propuesta creativa con Gemini...")
         campana = generador._preparar_campana_gemini(solicitud)
 
         sesiones[chat_id] = {
@@ -181,22 +235,26 @@ def main():
             )
 
             try:
-                resultados = generador.generar_campana(
-                    concepto=sesion["solicitud"],
-                    formatos=sesion["formatos"],
-                    prefijo=f"tg_{chat_id}",
-                    motor=sesion["motor"],
-                    campana_precalculada=sesion["campana"],
-                )
+                with _indicador_accion(chat_id, "typing"):
+                    resultados = generador.generar_campana(
+                        concepto=sesion["solicitud"],
+                        formatos=sesion["formatos"],
+                        prefijo=f"tg_{chat_id}",
+                        motor=sesion["motor"],
+                        campana_precalculada=sesion["campana"],
+                    )
 
                 motor_real = resultados[0]["motor_usado"] if resultados else "Desconocido"
                 for item in resultados:
+                    try:
+                        bot.send_chat_action(chat_id, "upload_photo")
+                    except Exception:
+                        pass
                     caption = (
                         f"{item['titular']} • {item['etiqueta']} ({item['formato']}) • Parley.la\n"
                         f"Motor: {item['motor_usado']}"
                     )
-                    with open(item["archivo"], "rb") as foto:
-                        bot.send_photo(chat_id, foto, caption=caption)
+                    _enviar_foto_segura(bot, chat_id, item["archivo"], caption=caption)
 
                 bot.edit_message_text(
                     chat_id=chat_id,
@@ -205,16 +263,17 @@ def main():
                     parse_mode="Markdown",
                 )
             except Exception as exc:
+                print(f"[Error Bot Imágenes]: {type(exc).__name__}: {_sanitizar_error(exc)}")
                 bot.edit_message_text(
                     chat_id=chat_id,
                     message_id=msg_id,
-                    text=f"❌ Ocurrió un error al generar la imagen: {exc}",
+                    text="❌ Ocurrió un inconveniente temporal al generar la imagen. Por favor intenta nuevamente en unos segundos.",
                 )
             finally:
                 sesiones.pop(chat_id, None)
 
     print("=== BOT CREATIVO INTERACTIVO INICIADO (Presiona Ctrl + C para detener) ===")
-    bot.infinity_polling(timeout=60, long_polling_timeout=60)
+    bot.infinity_polling(timeout=60, long_polling_timeout=60, skip_pending=True)
 
 
 if __name__ == "__main__":

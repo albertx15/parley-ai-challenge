@@ -3,15 +3,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+if (BASE_DIR / ".env").exists():
+    load_dotenv(BASE_DIR / ".env")
+else:
+    load_dotenv(BASE_DIR.parent / ".env")
 
 OUTPUT_DIR = BASE_DIR / "output"
 ASSETS_DIR = BASE_DIR / "assets"
 LOGO_FILE = ASSETS_DIR / "logo_parley.png"
-KNOWLEDGE_FILE = BASE_DIR / "knowledge" / "parley_demo.json"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "").strip()
 TELEGRAM_IMAGES_TOKEN = os.getenv("TELEGRAM_IMAGES_TOKEN", "").strip()
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()

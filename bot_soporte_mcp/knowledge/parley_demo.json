@@ -97,14 +97,41 @@
       }
     },
     "casino_y_virtuales": {
-      "casino_slots": "Para revisar cualquier incidencia en Casino o Slots es obligatorio indicar número de cédula y número de ronda. El reembolso aplica únicamente si la jugada no llegó a procesarse en el servidor del proveedor.",
+      "casino_slots": "Para revisar cualquier incidencia en Casino o Slots es obligatorio solicitar primero número de cédula y número de ronda antes de emitir cualquier criterio sobre una jugada. El reembolso aplica únicamente si la jugada no llegó a procesarse en el servidor del proveedor.",
+      "blackjack_y_mesas": "En Blackjack, un Blackjack natural (As + carta de valor 10 en las dos primeras cartas) supera a un 21 formado con tres o más cartas. Ante cualquier inconformidad o reclamo sobre el resultado de una mano o jugada, nunca confirmar ni asumir un fallo del juego: solicitar siempre cédula y número de ronda para auditar la jugada con el proveedor.",
       "virtuales_y_cache": "Si falla la carga del video en deportes virtuales o navegador, borrar la memoria caché del navegador o cambiar de red; la jugada continúa ejecutándose normalmente en el servidor."
     },
     "uso_balance_bonos": "En Parley Tradicional debe seleccionar 'Balance de Bonos' al crear el ticket. En Parley VIP (Pre-Match), Animalitos e Hipismo Internacional el sistema consume primero el saldo de bonos disponible y toma la diferencia del saldo general."
   },
+  "bonos_y_rollover": {
+    "definiciones": {
+      "rollover": "Volumen mínimo de apuestas que el usuario (usted) debe generar antes de que las ganancias del bono puedan convertirse a saldo real.",
+      "balance_de_bono": "Saldo destinado exclusivamente para apuestas. Al ganar, se acredita el premio y se debita el costo de la jugada. Si un evento es anulado o el usuario (usted) solicita CashOut, el saldo del bono no será devuelto ni reembolsado.",
+      "condicion_retiro_general_100_porciento": "Todo depósito o abono realizado debe ser jugado en un 100% de su totalidad antes de poder solicitar el retiro del capital depositado, independientemente de si existen bonos activos en la cuenta.",
+      "disponibilidad_ganancias": "Los fondos acreditados por concepto de ganancias son 100% retirables, siempre que la cuenta no mantenga obligaciones de rollover pendientes de cumplimiento."
+    },
+    "restricciones_tecnicas_bono": {
+      "composicion_ticket": "Se exige un mínimo de 2 líneas (juegos) por cada ticket realizado con saldo de bono.",
+      "importe_apuesta": "Existe un monto mínimo de apuesta por ticket para que la jugada con bono sea válida.",
+      "deportes_permitidos": "El uso del bono puede limitarse a deportes o categorías seleccionadas por la administración.",
+      "rango_cuotas_logros": "Solo se permiten apuestas dentro de rangos de cuotas (Moneyline) habilitados (ejemplo: entre mínimo -150 y máximo 1500); el sistema rechaza intentos fuera de ese rango."
+    },
+    "bono_primer_abono_bienvenida": {
+      "porcentaje": "100% del primer abono de manera inmediata al registrarse gratuitamente.",
+      "monto_maximo": "30.000,00 Bs",
+      "calculo_rollover": "Rollover = (Monto del Abono + Monto del Bono) x 3"
+    },
+    "programa_referidos": {
+      "monto_maximo": "15.000,00 Bs",
+      "limite_invitaciones": "Máximo 30 invitaciones por usuario.",
+      "rollover_referente": "1x sobre el bono recibido (quien invita).",
+      "rollover_referido": "Se rige bajo las mismas condiciones del Bono de Primer Abono: (Monto del Abono + Monto del Bono) x 3."
+    }
+  },
   "plantillas_rapidas": {
     "info_taquilla": "Estimado usuario, le informamos que por los momentos no tenemos nuestro sistema disponible para agencias o taquillas físicas. Agradecemos mucho su interés.",
-    "ronda_no_cargada": "Estimado usuario, para poder verificar su caso detalladamente en el sistema, por favor indíquenos su número de cédula de identidad y el número de ronda de la jugada afectada, el cual puede ubicar directamente en su historial de jugadas.",
+    "verificacion_casino_ronda": "Estimado usuario, para poder verificar su jugada en el sistema, por favor indíquenos su número de cédula de identidad y el número de ronda afectado, el cual puede ubicar en su historial de casino.",
+    "verificacion_ticket_apuesta": "Estimado usuario, para poder verificar su apuesta en el sistema, por favor indíquenos su número de cédula de identidad y el número de ticket correspondiente.",
     "ticket_ganador_proveedor": "Estimado usuario, tras verificar su caso en el sistema le confirmamos que su ticket es ganador. Su caso ya ha sido reportado y escalado exitosamente al proveedor del servicio para que el saldo sea liberado y acreditado a su cuenta a la brevedad posible. Agradecemos mucho su paciencia mientras se completa este proceso interno.",
     "mantenimiento_plataforma": "Estimado usuario, nos encontramos realizando una actualización técnica en la plataforma que aún está en curso. En cuanto finalice, el sistema volverá a operar con normalidad. Lamentamos las molestias ocasionadas y agradecemos su comprensión.",
     "parley_tradicional_temporal": "Estimado usuario, estamos realizando trabajos técnicos en Parley Tradicional para resolver una incidencia temporal. Mientras tanto, le invitamos a realizar sus jugadas desde la sección Parley VIP (Parley en Vivo), la cual cuenta con las mismas opciones y mercados ampliados."
